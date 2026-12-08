@@ -4,3 +4,7 @@ obj/
 *.user
 *.suo
 BenchmarkDotNet.Artifacts/
+# Arquivos reais de clientes: contêm dados pessoais (LGPD), nunca versionar.
+Epharma/Labs/samples/
+# Metadados de download do Windows.
+*:Zone.Identifier

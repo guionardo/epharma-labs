@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../FWFile/fwfile.csproj" />
+    <ProjectReference Include="../FileMapping/FileMapping.csproj" />
   </ItemGroup>
 
   <ItemGroup>
