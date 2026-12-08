@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Epharma.Labs.FileMapping;
@@ -26,13 +25,6 @@ public static class TemplateValidator
     // Nomes de campo comparados sem caixa: "Doc" e "doc" no mesmo template
     // são quase sempre erro de digitação, e o mapeamento ficaria ambíguo.
     private static readonly StringComparer NameComparer = StringComparer.OrdinalIgnoreCase;
-
-    static TemplateValidator()
-    {
-        // Arquivos legados de clientes costumam vir em windows-1252/latin-1,
-        // que o .NET só reconhece com este provider registrado.
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-    }
 
     /// <summary>Checks the rules of a target schema.</summary>
     /// <param name="schema">The schema.</param>
@@ -392,7 +384,7 @@ public static class TemplateValidator
     {
         try
         {
-            Encoding.GetEncoding(name);
+            TextEncodings.Get(name);
         }
         catch (ArgumentException)
         {

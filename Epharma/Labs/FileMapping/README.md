@@ -4,7 +4,7 @@ Converte arquivos de clientes (CSV ou largura fixa) para um arquivo CSV padrão.
 O layout de cada cliente e o mapeamento dos campos são **dados**, salvos em JSON, não código.
 Namespace: `Epharma.Labs.FileMapping`. Compatível com AOT.
 
-> Estado: modelo, JSON e validação de templates. A leitura dos arquivos e a conversão vêm nas próximas entregas.
+> Estado: modelo, JSON, validação de templates e leitura dos arquivos. A conversão para o padrão vem na próxima entrega.
 
 ## Conceitos
 
@@ -29,6 +29,26 @@ Um arquivo pode misturar vários tipos de registro. O código do tipo fica numa 
 
 O código só tem sentido dentro do template: o mesmo `02` pode ser médico num layout e endereço em outro.
 Um arquivo com um só tipo de registro não define `recordType` e tem um único registro de detalhe.
+
+## Leitura
+
+`SourceReader.Read` lê o arquivo do cliente linha a linha e devolve cada linha (`SourceRow`) com o tipo de registro, o número da linha e o **texto puro** de cada campo. O leitor não converte nem valida valores; isso é a conversão.
+
+```csharp
+using var stream = File.OpenRead(path);
+foreach (var row in SourceReader.Read(stream, template.Source))
+    Console.WriteLine($"{row.LineNumber}: {row.Record.Name}");
+```
+
+- Ignora linhas em branco, que também não entram no total do trailer. Aceita CRLF e LF, e última linha sem quebra.
+- Largura fixa: campo além do fim da linha vira texto vazio (ou parcial), como o `SUBSTR` do legado.
+- CSV: aspas, aspas duplicadas e quebra de linha dentro de aspas (RFC 4180). Aspa no meio do valor é texto. O código do tipo de registro é comparado sem os espaços em volta.
+- **Problema estrutural para a leitura** com `SourceFileException` (`Error`, `LineNumber`): tipo desconhecido, header fora da primeira linha, linha depois do trailer, trailer ausente, total do trailer errado, coluna não encontrada, aspa não fechada. A mensagem não traz valores do arquivo.
+- Alguns problemas só aparecem no fim do arquivo, depois de o leitor já ter devolvido as linhas anteriores. Não grave o resultado da conversão antes de a leitura terminar.
+
+## Arquivos reais
+
+A pasta `Epharma/Labs/samples/` (fora do git, por ter dados pessoais) pode ter arquivos reais e templates em `samples/templates/layout-<versão>.json`. Os testes de `SampleFilesTests` leem esses arquivos quando a pasta existe e aparecem como ignorados quando ela não existe. As mensagens de falha desses testes nunca mostram valores dos campos.
 
 ## Exemplo de template (dados fictícios)
 
@@ -115,5 +135,5 @@ foreach (var issue in issues)
 ## Testes
 
 ```bash
-dotnet test Epharma/Labs/Tests --filter "FullyQualifiedName~FileMapping|FullyQualifiedName~TemplateValidator"
+dotnet test Epharma/Labs/Tests --filter "FullyQualifiedName~FileMapping|FullyQualifiedName~TemplateValidator|FullyQualifiedName~SourceReader|FullyQualifiedName~SampleFiles"
 ```
